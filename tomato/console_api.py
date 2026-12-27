@@ -65,6 +65,14 @@ def mount(app, engine, store, digest):
     def home():
         return FileResponse("web/index.html")
 
+    @app.get("/console/budgets", dependencies=protected)
+    def budgets():
+        return [
+            team
+            for team in db.list_teams()
+            if team.get("name") and not team.get("revoked")
+        ]
+
     @app.get("/console/state", dependencies=protected)
     def state():
         return dict(
@@ -90,7 +98,7 @@ def mount(app, engine, store, digest):
             k = db.resolve(team_id)
             if not k:
                 raise HTTPException(404, "Unknown team")
-            db.change(k, lambda p: p.update(config.model_dump()))
+            db.change(k, lambda p: p.update(config.model_dump(), budget_denial=None))
             return {"saved": True}
         token = "tomato_" + secrets.token_urlsafe(32)
         store.add(digest(token), config.model_dump())

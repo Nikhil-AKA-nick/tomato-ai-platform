@@ -44,6 +44,7 @@ $("signin").onsubmit = async (e) => {
   token = $("password").value;
   try {
     await refresh();
+    $("access").close();
     $("welcome").hidden = true;
     $("shell").hidden = false;
     $("password").value = "";
@@ -57,7 +58,7 @@ $("team").onchange = (e) => {
 };
 async function refresh() {
   S = await api("state");
-  S.teams.sort((a,b)=>Number(Boolean(b.name))-Number(Boolean(a.name)));
+  S.teams.sort((a, b) => Number(Boolean(b.name)) - Number(Boolean(a.name)));
   if (!S.teams.some((t) => t.id === selected)) selected = S.teams[0]?.id || "";
   $("team").innerHTML = S.teams
     .map(
@@ -66,6 +67,7 @@ async function refresh() {
     )
     .join("");
   $("team").value = selected;
+  renderAlerts(S.teams);
   go(page);
 }
 function traces(rows) {
@@ -368,7 +370,8 @@ async function run(path, data) {
     let res = await api(path, { team: selected, ...data });
     await refresh();
     let out =
-      res.summary || res.api_key ||
+      res.summary ||
+      res.api_key ||
       res.choices?.[0]?.message?.content ||
       JSON.stringify(res, null, 2);
     $("result").innerHTML =
@@ -386,9 +389,21 @@ async function run(path, data) {
         : "") +
       "</article>";
     if (path === "refund") {
-      $("order").value=res.order;
-      $("result").insertAdjacentHTML("afterbegin",
-        '<article><div class="row"><span class="tag">'+esc(res.status)+'</span><b>'+esc(res.order)+' · '+esc(res.item)+' · ₹'+esc(res.amount)+'</b></div><p>Mock ledger · '+esc(res.tool)+' · Server-validated amount</p></article>');
+      $("order").value = res.order;
+      $("result").insertAdjacentHTML(
+        "afterbegin",
+        '<article><div class="row"><span class="tag">' +
+          esc(res.status) +
+          "</span><b>" +
+          esc(res.order) +
+          " · " +
+          esc(res.item) +
+          " · ₹" +
+          esc(res.amount) +
+          "</b></div><p>Mock ledger · " +
+          esc(res.tool) +
+          " · Server-validated amount</p></article>",
+      );
     }
     if (path === "chat" || path === "refund")
       $("result").innerHTML += traces(

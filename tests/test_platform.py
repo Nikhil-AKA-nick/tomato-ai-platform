@@ -76,3 +76,22 @@ def test_refund_requires_quote(console):
         "/console/refund", json={"team": team, "order": "TOM-1024", "confirm": True}
     )
     assert r.status_code == 409 and not requests
+
+
+def test_budget_alert_clear(console):
+    c, _ = console
+    c.post("/console/team", json={"name": "Support", "token_budget": 10})
+    team = c.get("/console/budgets").json()[0]
+    assert (
+        c.post(
+            "/console/chat", json={"team": team["id"], "message": "hello"}
+        ).status_code
+        == 429
+    )
+    assert c.get("/console/budgets").json()[0]["budget_denial"] == "tokens"
+    c.post(
+        "/console/team",
+        params={"team_id": team["id"]},
+        json={"name": "Support", "token_budget": 10000},
+    ).raise_for_status()
+    assert not c.get("/console/budgets").json()[0].get("budget_denial")

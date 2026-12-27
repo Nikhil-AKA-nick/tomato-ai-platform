@@ -14,3 +14,5 @@ node_modules/
 *.log
 tomato-release.zip
 tomato-public.zip
+
+preview.png

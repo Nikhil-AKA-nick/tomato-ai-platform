@@ -43,7 +43,7 @@ def test_experiment_and_tools(monkeypatch, tmp_path):
             if len(state()["traces"]) == 2:
                 break
             time.sleep(0.03)
-        shadow, primary = state()["traces"]
+        primary, shadow = sorted(state()["traces"], key=lambda row: bool(row.get("shadow_of")))
         assert primary["arm"] == "gemini" and shadow["shadow_of"] == primary["request"]
         assert state()["teams"][0]["tokens"] == 14
         assert calls == ["generativelanguage.googleapis.com", "api.groq.com"]

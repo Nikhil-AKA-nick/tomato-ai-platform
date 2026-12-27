@@ -6,16 +6,26 @@ const tests = [
   "Tool call",
   "Schema check",
 ];
+const descriptions = [
+  "Force the primary provider offline and verify the fallback.",
+  "Compare token usage across two versions of the same question.",
+  "Block a restricted request before it reaches a model.",
+  "Verify a zero-budget team receives HTTP 429.",
+  "Ask a model to select a function for a sample order.",
+  "Validate the response against a strict JSON schema.",
+];
+const icons = [
+  "M3 6h5l8 12h5m-4-4 4 4-4 4M3 18h5l2-3m4-6 2-3h5m-4-4 4 4-4 4",
+  "M3 7l9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5",
+  "M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 12l3 3 5-6",
+  "M4 6h16v14H4zM4 6l13-4v4M20 11h-6v4h6",
+  "M8 6l-6 6 6 6m8-12 6 6-6 6M14 3l-4 18",
+  "M8 3H4v18h4M16 3h4v18h-4M8 12l3 3 5-6",
+];
 $("checks").innerHTML = tests
   .map(
-    (name, i) =>
-      '<button onclick="probe(' +
-      i +
-      ')"><small>0' +
-      (i + 1) +
-      " &nbsp; ↗</small>" +
-      name +
-      "</button>",
+    (name, i) => `<button onclick="probe(${i})">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[i]}"/></svg><span>${name}<small>${descriptions[i]}</small></span><b>↗</b></button>`,
   )
   .join("");
 async function probe(i) {
@@ -23,6 +33,7 @@ async function probe(i) {
   const buttons = document.querySelectorAll("#checks button");
   buttons.forEach((b) => (b.disabled = true));
   box.innerHTML = "<article>Running " + tests[i] + "…</article>";
+  box.scrollIntoView({ block: "nearest" });
   try {
     const start = performance.now();
     const create = await fetch("/api/eval/team", {

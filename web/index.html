@@ -7,26 +7,63 @@
   <link rel="stylesheet" href="/assets/theme.css" />
   <section id="welcome">
     <div class="top">
-      <b class="logo"><i></i>Tomato AI</b><a href="/docs">API reference ↗</a>
+      <b class="logo"><i></i>Tomato AI</b>
+      <div class="row">
+        <a href="/docs">API reference ↗</a>
+        <button id="openLogin" onclick="$('access').showModal()">
+          Operator sign-in →
+        </button>
+      </div>
     </div>
     <div class="landing">
       <section class="intro">
-        <div class="eyebrow">AI GATEWAY &nbsp; / &nbsp; LIVE WORKSPACE</div>
-        <h1>One gateway.<br /><em>Two providers.</em></h1>
+        <div class="eyebrow">LLM GATEWAY &nbsp; / &nbsp; OPERATIONS</div>
+        <h1>Route requests.<br />Control <em>AI spend.</em></h1>
         <p>
-          Watch an outage redirect a request, measure a cache hit, or check a
-          policy before a prompt leaves the gateway.
+          Manage model routing, enforce team budgets and trace every provider
+          attempt through one OpenAI-compatible API.
         </p>
-        <div class="rail">
-          <b>Client</b>
-          <div class="wire"></div>
-          <b class="core">Tomato</b>
-          <div class="wire"></div>
-          <div><b>Groq</b><b>Gemini</b></div>
+        <div class="row actions">
+          <a href="#lab" class="entry">Explore live tests ↓</a
+          ><small>No sign-in required</small>
         </div>
       </section>
+      <section id="monitor" aria-label="Gateway status">
+        <div class="row">
+          <b>Gateway status</b
+          ><button id="ping" onclick="sampleHealth()">Check now ↻</button>
+        </div>
+        <div class="row">
+          <strong id="healthStatus" aria-live="polite">Checking…</strong
+          ><small id="version"></small>
+        </div>
+        <div class="telemetry">
+          <span>Browser round trip</span><b id="rtt">—</b>
+        </div>
+        <div
+          class="track"
+          id="samples"
+          aria-label="Recent gateway checks"
+        ></div>
+        <div class="row endpoint">
+          <code>GET /health</code
+          ><small id="checked">Waiting for a response</small>
+        </div>
+        <div id="providers">Loading provider configuration…</div>
+      </section>
+    </div>
+    <dialog id="access" aria-labelledby="loginTitle">
       <article id="login">
-        <h2>Operator sign-in</h2>
+        <div class="row">
+          <h2 id="loginTitle">Operator sign-in</h2>
+          <button
+            class="close"
+            aria-label="Close"
+            onclick="$('access').close()"
+          >
+            ×
+          </button>
+        </div>
         <p>
           Sign in to manage routing, evaluate prompts and inspect live requests.
         </p>
@@ -40,13 +77,12 @@
           ><button class="primary">Open console →</button>
         </form>
         <p id="error"></p>
-        <a href="#lab">Try live tests without signing in ↓</a>
       </article>
-    </div>
+    </dialog>
     <section id="lab">
       <div class="row">
-        <h2>Gateway lab</h2>
-        <small>Disposable team · Synthetic inputs · Live requests</small>
+        <h2>Live gateway tests</h2>
+        <small>Each test uses a new team and synthetic inputs.</small>
       </div>
       <div id="checks"></div>
       <div id="evidence" aria-live="polite"></div>
@@ -66,6 +102,7 @@
           ><button onclick="location.reload()">Sign out</button>
         </div>
       </header>
+      <div id="alerts" aria-live="polite"></div>
       <p id="notice"></p>
       <div id="view"></div>
       <div id="result" aria-live="polite"></div>
@@ -73,4 +110,5 @@
   </div>
   <script src="/assets/app.js"></script>
   <script src="/assets/lab.js"></script>
+  <script src="/assets/operations.js"></script>
 </html>

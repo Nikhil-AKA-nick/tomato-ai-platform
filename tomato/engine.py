@@ -56,6 +56,7 @@ class Engine:
             self.ledger.emit(trace.copy())
 
         def fail(code, reason):
+            trace["error"] = reason
             end(code)
             raise HTTPException(code, reason)
 
@@ -211,18 +212,23 @@ class Engine:
                 hold = len(json.dumps(payload).encode()) + cap + 64
 
                 def reserve(p):
-                    if p.get("spent", 0) + p.get("held_inr", 0) + hold * rate / 1e6 > p[
-                        "budget_inr"
-                    ] or p.get("tokens", 0) + p.get("held", 0) + hold > p.get(
+                    if (
+                        p.get("spent", 0) + p.get("held_inr", 0) + hold * rate / 1e6
+                        > p["budget_inr"]
+                    ):
+                        p["budget_denial"] = "INR"
+                        return
+                    if p.get("tokens", 0) + p.get("held", 0) + hold > p.get(
                         "token_budget", 1000000
                     ):
-                        raise OverflowError
+                        p["budget_denial"] = "tokens"
+                        return
+                    p.pop("budget_denial", None)
                     p["held"] = p.get("held", 0) + hold
                     p["held_inr"] = p.get("held_inr", 0) + hold * rate / 1e6
 
-                try:
-                    await run_in_threadpool(self.ledger.change, key, reserve)
-                except OverflowError:
+                reserved = await run_in_threadpool(self.ledger.change, key, reserve)
+                if reserved.get("budget_denial"):
                     if probe:
                         state["until"] = time.monotonic()
                     fail(429, "Team token or INR limit reached")
