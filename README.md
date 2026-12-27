@@ -1,4 +1,8 @@
-﻿# Tomato AI Platform
+# Tomato AI Platform
+
+[Live console](https://34.47.255.231.sslip.io/) · [API docs](https://34.47.255.231.sslip.io/docs) · [Health](https://34.47.255.231.sslip.io/health)
+
+The console requires a separately supplied operator password. Automated gateway tests can create a disposable team via POST /api/eval/team without console access.
 
 OpenAI-compatible gateway with a shared operator console for two real providers. See ARCHITECTURE.md for trade-offs and TEST_REPORT.md for evidence. Intended for synthetic demos.
 
@@ -28,7 +32,7 @@ POST /api/eval/team with {} or rpm, budget_inr and blocked_topics. GET /api/eval
 Run python -m pytest -q with RUN_EMBEDDINGS=true to include vector boundaries. python benchmark.py uses loopback HTTP. Windows SQLite results for 50 concurrent SSE requests after one warm-up were p50 489.9 ms and p95 647.4 ms to first event after subtracting each paired provider duration. This misses the 50 ms goal. No cloud performance claim. python verify_live.py consumes real quota. python browser_check.py uses optional Playwright and installed Edge.
 
 ## Status
-Local exercises cover two providers, basic policy routing, retry, cooldown, RPM, usage settlement, restricted FAQ embeddings, PII patterns including Hindi digits, schema retry, prompt comparison, promotion, queue-backed traces and simulated refund tools. See ARCHITECTURE.md for limitations. Shadow traffic, A/B and MCP are pending. No hosted verification yet.
+Local exercises cover two providers, basic policy routing, retry, cooldown, RPM, usage settlement, restricted FAQ embeddings, PII patterns including Hindi digits, schema retry, prompt comparison, promotion, queue-backed traces and simulated refund tools. See ARCHITECTURE.md for limitations. Shadow traffic, A/B and MCP are pending. See TEST_REPORT.md for hosted checks.
 
 ## AI usage log
 Codex assisted with requirements, design, implementation, shell packaging, debugging and tests. Groq and Gemini served synthetic smoke and evaluation prompts. No user credentials belong in this repository.
