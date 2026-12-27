@@ -19,11 +19,14 @@ rollback(){
   echo "Restoring prior gateway"
   cp "$backup/compose.yaml" compose.yaml
   sudo docker image tag tomato-gateway:previous tomato-gateway:latest
-  sudo docker compose up -d --no-build --no-deps --force-recreate gateway
+  if [[ "${switch_started:-0}" == 1 ]]; then
+    sudo docker compose up -d --no-build --no-deps --force-recreate gateway
+  fi
 }
 trap rollback ERR
 sudo docker compose config -q
 sudo docker compose build gateway
+switch_started=1
 sudo docker compose up -d --no-deps --no-build gateway trace-worker
 sudo docker compose exec -T gateway python - <<'PY'
 import time,urllib.request,json

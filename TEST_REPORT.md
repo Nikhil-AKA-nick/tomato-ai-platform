@@ -12,3 +12,5 @@ Deployment regression: enforce read access on copied Python and UI files even fr
 - Initial eval had two failed cases. After adding quota-aware waiting, two Groq 429 responses appeared in traces, but the final rerun completed four results with zero API errors, 15 traces and 1912 tokens. Completion does not imply 100% accuracy.
 - 50 local streams completed with controlled SSE upstream and Windows SQLite. Observed p50 253.6 ms and p95 349.8 ms. The run includes client transport and falls short of the 50 ms goal.
 - Redis integration used a test double. Docker upgrade and public v2 verification pending. Earlier hosted evidence applies to v1.
+
+First v2 VM build failed at package import. Rollback verified via /health. Revised image sets directory traversal and file read permissions separately before the unprivileged import check. Docker unavailable on development host.
