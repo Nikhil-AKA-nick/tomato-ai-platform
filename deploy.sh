@@ -37,7 +37,7 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 ADMIN_PASSWORD=$admin
 SITE=$host
 EOF
-tar czf "$temp/app.tar.gz" *.py requirements.txt compose.yaml Caddyfile Dockerfile .dockerignore index.html
+tar czf "$temp/app.tar.gz" gateway.py tomato/*.py web/* requirements.txt compose.yaml Caddyfile Dockerfile .dockerignore
 gcloud compute scp --zone "$zone" "$temp/settings" "$temp/app.tar.gz" "$vm:~/tomato/"
 remote 'set -eu
 cd ~/tomato

@@ -1,11 +1,13 @@
-﻿"""Local gateway with persisted team policies."""
+"""Local gateway with persisted team policies."""
+
 import hashlib
+import uuid
 import os
 import secrets
-from storage import Store
-from ledger import Ledger
-from engine import Engine
-from console_api import mount
+from tomato.storage import Store
+from tomato.ledger import Ledger
+from tomato.engine import Engine
+from tomato.console_api import mount
 from starlette.concurrency import run_in_threadpool
 
 import httpx
@@ -26,9 +28,14 @@ class Team(BaseModel):
 
 
 def configured():
-    return {name: (os.environ[name.upper() + "_MODEL"], os.environ[name.upper() + "_API_KEY"])
-            for name in URLS if all(os.getenv(name.upper() + suffix)
-                                    for suffix in ("_MODEL", "_API_KEY"))}
+    return {
+        name: (
+            os.environ[name.upper() + "_MODEL"],
+            os.environ[name.upper() + "_API_KEY"],
+        )
+        for name in URLS
+        if all(os.getenv(name.upper() + suffix) for suffix in ("_MODEL", "_API_KEY"))
+    }
 
 
 def digest(key):
@@ -36,9 +43,16 @@ def digest(key):
 
 
 def create_app(providers=None, transport=None, database_url=None):
-    app = FastAPI()
-    url = database_url or ("sqlite://" if providers is not None else
-                           os.getenv("DATABASE_URL") or "sqlite:///gateway.db")
+    app = FastAPI(
+        title="Tomato AI Gateway",
+        version="2.0",
+        description="OpenAI-compatible inference, evaluation and governance",
+    )
+    url = database_url or (
+        "sqlite://"
+        if providers is not None
+        else os.getenv("DATABASE_URL") or "sqlite:///gateway.db"
+    )
     store = Store(url)
     providers = configured() if providers is None else providers
 
@@ -47,9 +61,10 @@ def create_app(providers=None, transport=None, database_url=None):
 
     @app.get("/health")
     def health():
-        return {"configured_providers": len(providers)}
+        return {"configured_providers": len(providers), "version": "2.0"}
 
     if os.getenv("ENABLE_EVAL_HOOKS") == "true":
+
         @app.get("/api/eval/providers")
         def names():
             return {"providers": list(providers)}
@@ -61,15 +76,32 @@ def create_app(providers=None, transport=None, database_url=None):
             return {"api_key": key}
 
     @app.post("/v1/chat/completions")
-    async def chat(body: dict, authorization: str = Header(""),
-                   x_tomato_chaos: str = Header("")):
+    async def chat(
+        body: dict, authorization: str = Header(""), x_tomato_chaos: str = Header("")
+    ):
         scheme, _, key = authorization.partition(" ")
         if scheme.lower() != "bearer" or not key:
             raise HTTPException(401, "Invalid API key")
         policy, allowed = await run_in_threadpool(store.authorize, digest(key))
-        if policy is None:
+        if policy is None or policy.get("revoked"):
             raise HTTPException(401, "Invalid API key")
         if not allowed:
+            engine.ledger.emit(
+                dict(
+                    team=digest(key)[:16],
+                    request=uuid.uuid4().hex[:12],
+                    status=429,
+                    route=policy.get("route", "cheapest"),
+                    provider="none",
+                    ms=0,
+                    attempts=[],
+                    tokens=0,
+                    cost=0,
+                    hit=False,
+                    fallback=False,
+                    reason="RPM exhausted",
+                )
+            )
             raise HTTPException(429, "RPM exhausted")
         chaos = x_tomato_chaos if os.getenv("ENABLE_CHAOS_TESTING") == "true" else ""
         return await engine.run(digest(key), policy, body, chaos)
@@ -78,4 +110,3 @@ def create_app(providers=None, transport=None, database_url=None):
 
 
 app = create_app()
-

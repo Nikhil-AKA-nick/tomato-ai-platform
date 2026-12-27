@@ -1,4 +1,7 @@
 *
-!*.py
 !requirements.txt
-!index.html
+!gateway.py
+!tomato/
+!tomato/*.py
+!web/
+!web/*

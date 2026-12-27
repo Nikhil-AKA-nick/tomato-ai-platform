@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Tomato · AI Operations</title>
+  <link rel="stylesheet" href="/assets/theme.css" />
+  <section id="welcome">
+    <div class="top">
+      <b class="logo"><i></i>Tomato AI</b><a href="/docs">API reference ↗</a>
+    </div>
+    <div class="landing">
+      <section class="intro">
+        <div class="eyebrow">AI GATEWAY &nbsp; / &nbsp; LIVE WORKSPACE</div>
+        <h1>One gateway.<br /><em>Two providers.</em></h1>
+        <p>
+          Watch an outage redirect a request, measure a cache hit, or check a
+          policy before a prompt leaves the gateway.
+        </p>
+        <div class="rail">
+          <b>Client</b>
+          <div class="wire"></div>
+          <b class="core">Tomato</b>
+          <div class="wire"></div>
+          <div><b>Groq</b><b>Gemini</b></div>
+        </div>
+      </section>
+      <article id="login">
+        <h2>Operator sign-in</h2>
+        <p>
+          Sign in to manage routing, evaluate prompts and inspect live requests.
+        </p>
+        <form id="signin">
+          <label
+            >Console password<input
+              type="password"
+              id="password"
+              required
+              autocomplete="current-password" /></label
+          ><button class="primary">Open console →</button>
+        </form>
+        <p id="error"></p>
+        <a href="#lab">Try live tests without signing in ↓</a>
+      </article>
+    </div>
+    <section id="lab">
+      <div class="row">
+        <h2>Gateway lab</h2>
+        <small>Disposable team · Synthetic inputs · Live requests</small>
+      </div>
+      <div id="checks"></div>
+      <div id="evidence" aria-live="polite"></div>
+    </section>
+  </section>
+  <div id="shell" hidden>
+    <aside>
+      <b class="logo"><i></i>Tomato AI</b><small>Workspace</small>
+      <nav id="nav"></nav>
+    </aside>
+    <main>
+      <header>
+        <b>Platform &nbsp; / &nbsp; Operations</b>
+        <div class="row">
+          <select id="team" aria-label="Current team"></select
+          ><button onclick="refresh()">Refresh</button
+          ><button onclick="location.reload()">Sign out</button>
+        </div>
+      </header>
+      <p id="notice"></p>
+      <div id="view"></div>
+      <div id="result" aria-live="polite"></div>
+    </main>
+  </div>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/lab.js"></script>
+</html>

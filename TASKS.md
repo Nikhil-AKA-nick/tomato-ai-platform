@@ -1,1 +1,1 @@
-See README for implemented features. Remaining release gates include real VM and public GitHub deployment, service integration, pricing calibration, distributed worker durability, security review, p95 performance, shadow/A-B/MCP, incognito checks and walkthrough.
+See EVALUATION.md and TEST_REPORT.md. Verify v2 on GCP, external admin workflow and Redis trace freshness. Remaining engineering gaps include 50 ms p95, durable eval queue, calibrated price tiers and production isolation.

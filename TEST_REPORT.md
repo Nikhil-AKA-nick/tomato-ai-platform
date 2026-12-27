@@ -5,3 +5,10 @@ Latest checkpoint. 10 tests passed with RUN_EMBEDDINGS=true. Headless Edge verif
 Verified FAQ miss then paraphrase hit through the local dashboard API with the BGE embedding model.
 Deployment regression: enforce read access on copied Python and UI files even from mode 0600 build context. Dockerfile inspected locally. Linux rebuild still pending.
 2026-12-27 hosted smoke check: fresh Edge context rendered sign-in over HTTPS. Health and provider discovery returned 200, unauthenticated console state 401. Disposable teams created. Forced Groq outage returned Gemini response. Forced Gemini outage streamed SSE through DONE. Groq requested get_order. Blocked fixture returned 403. Zero INR and fourth request with RPM 3 returned 429. Schema output valid. FAQ then paraphrase reported 252 then 0 tokens. No live admin session, payment, sustained availability or cloud load test verified.
+
+## v2 candidate · December 27
+- 12 pytest checks passed with RUN_EMBEDDINGS=true and fakeredis. Includes stream replay, experiment linkage, charges, tool exclusions, Hindi labels, role protection, revocation and MCP tool calls.
+- Fresh local Edge checked 8 tabs at 1200 and 390 pixels. All 6 public lab buttons passed with local gateway and real providers before the final cooldown adjustment.
+- Initial eval had two failed cases. After adding quota-aware waiting, two Groq 429 responses appeared in traces, but the final rerun completed four results with zero API errors, 15 traces and 1912 tokens. Completion does not imply 100% accuracy.
+- 50 local streams completed with controlled SSE upstream and Windows SQLite. Observed p50 253.6 ms and p95 349.8 ms. The run includes client transport and falls short of the 50 ms goal.
+- Redis integration used a test double. Docker upgrade and public v2 verification pending. Earlier hosted evidence applies to v1.

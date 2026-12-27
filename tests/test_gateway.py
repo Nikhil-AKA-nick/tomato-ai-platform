@@ -1,4 +1,4 @@
-﻿import json
+import json
 import httpx
 import pytest
 from fastapi.testclient import TestClient
@@ -24,8 +24,12 @@ def setup(monkeypatch):
             return httpx.Response(200, content=b"data: [DONE]\n\n")
         return httpx.Response(200, json={"model": payload["model"]})
 
-    client = TestClient(create_app({"groq": ("a", "one"), "gemini": ("b", "two")},
-                                   httpx.MockTransport(upstream)))
+    client = TestClient(
+        create_app(
+            {"groq": ("a", "one"), "gemini": ("b", "two")},
+            httpx.MockTransport(upstream),
+        )
+    )
     return client, calls
 
 
@@ -42,8 +46,11 @@ def test_hooks_off(monkeypatch):
 def test_limits(setup):
     c, calls = setup
     assert c.post(CHAT, json=BODY).status_code == 401
-    for options, status in [({"rpm": 0}, 429), ({"budget_inr": 0}, 429),
-                            ({"blocked_topics": ["HELLO"]}, 403)]:
+    for options, status in [
+        ({"rpm": 0}, 429),
+        ({"budget_inr": 0}, 429),
+        ({"blocked_topics": ["HELLO"]}, 403),
+    ]:
         assert c.post(CHAT, json=BODY, headers=auth(c, **options)).status_code == status
     assert not calls
 
@@ -64,4 +71,3 @@ def test_chaos_stream(setup):
     r = c.post(CHAT, json={**BODY, "stream": True, "tools": tools}, headers=headers)
     assert r.text == "data: [DONE]\n\n"
     assert len(calls) == 1 and calls[0]["tools"] == tools
-

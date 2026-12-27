@@ -13,6 +13,7 @@ services:
     image: redis:7-alpine
     restart: unless-stopped
   gateway:
+    image: tomato-gateway:latest
     build: .
     env_file: .env
     environment:
@@ -20,12 +21,23 @@ services:
       REDIS_URL: redis://redis:6379
       ENABLE_EVAL_HOOKS: "true"
       ENABLE_CHAOS_TESTING: "true"
+      TRACE_STREAM: "on"
       EMBEDDINGS: "on"
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?required}
     depends_on:
       db:
         condition: service_healthy
       redis:
+        condition: service_started
+    restart: unless-stopped
+  trace-worker:
+    image: tomato-gateway:latest
+    command: ["python","-m","tomato.worker"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@db/postgres
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      gateway:
         condition: service_started
     restart: unless-stopped
   edge:
