@@ -11,6 +11,11 @@ Deployment regression: enforce read access on copied Python and UI files even fr
 - Fresh local Edge checked 8 tabs at 1200 and 390 pixels. All 6 public lab buttons passed with local gateway and real providers before the final cooldown adjustment.
 - Initial eval had two failed cases. After adding quota-aware waiting, two Groq 429 responses appeared in traces, but the final rerun completed four results with zero API errors, 15 traces and 1912 tokens. Completion does not imply 100% accuracy.
 - 50 local streams completed with controlled SSE upstream and Windows SQLite. Observed p50 253.6 ms and p95 349.8 ms. The run includes client transport and falls short of the 50 ms goal.
-- Redis integration used a test double. Docker upgrade and public v2 verification pending. Earlier hosted evidence applies to v1.
+- Redis integration used a test double. Docker upgrade and public checks completed below. Earlier hosted evidence applies to v1.
 
 First v2 VM build failed at package import. Rollback verified via /health. Revised image sets directory traversal and file read permissions separately before the unprivileged import check. Docker unavailable on development host.
+
+## Hosted v2 verification - 27 December 2026
+Release d26baab on GCP reported version 2.0 with two providers. A fresh signed-out Edge session verified all six lab checks over HTTPS: Groq outage with Gemini fallback, semantic cache reuse, blocked topic, exhausted budget, tool call and schema check. A separate request with Gemini disabled returned HTTP 200, SSE deltas and [DONE]. A second call using the same 1 RPM key returned 429. The public documentation loaded. Unauthenticated console state and MCP calls returned 401.
+
+The VM operator reported five containers running. External checks do not prove trace persistence, authenticated dashboard behavior or hosted performance under load.
