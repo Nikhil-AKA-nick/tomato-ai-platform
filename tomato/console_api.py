@@ -33,10 +33,13 @@ def mount(app, engine, store, digest):
         if not db.get("order-" + order):
             db.put("order", fixture, "order-" + order)
     secret = os.getenv("ADMIN_PASSWORD", "")
+    secondary = os.getenv("SECOND_ADMIN_PASSWORD", "")
     lock = asyncio.Lock()
 
     def admin(x_admin: str = Header("")):
-        if not secret or not secrets.compare_digest(x_admin.encode(), secret.encode()):
+        primary_ok = secrets.compare_digest(x_admin.encode(), secret.encode())
+        secondary_ok = secrets.compare_digest(x_admin.encode(), secondary.encode())
+        if not secret or not x_admin or not (primary_ok or secondary_ok):
             raise HTTPException(401, "Enter the console password")
 
     protected = [Depends(admin)]

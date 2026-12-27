@@ -56,3 +56,5 @@ Codex assisted with requirements, design, implementation, shell packaging, debug
 
 ## Budget notifications
 Open Operator sign-in. Notifications on named, active teams refresh every 30 seconds while the signed-in tab is visible. INR and token warnings appear at 80% usage. A critical message appears at the limit or if the next reservation would exceed the available balance. Review limits opens the affected team. A successful reservation or policy save clears the last denial. Usage warnings remain while applicable. No email is sent. Public test teams are excluded.
+
+Optional SECOND_ADMIN_PASSWORD grants full operator and MCP access. Leave blank to disable. Use a unique private password. After changing the VM .env, recreate the gateway using sudo docker compose up -d --no-deps --force-recreate gateway from ~/tomato.

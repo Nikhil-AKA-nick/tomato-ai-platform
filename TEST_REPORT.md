@@ -20,3 +20,4 @@ Release d26baab on GCP reported version 2.0 with two providers. A fresh signed-o
 
 The VM operator reported five containers running. External checks do not prove trace persistence, authenticated dashboard behavior or hosted performance under load.
 Homepage and alerts update: 13 tests passed including reservation denial and clearing. Local Edge verified status sampling with fixture providers, 80 percent and exhausted notifications, direct review action, login and eight tabs. Public rollout pending.
+14 local tests passed including primary, secondary, blank, incorrect and disabled credentials for console and MCP.
