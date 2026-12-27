@@ -1,60 +1,142 @@
 # Tomato AI Platform
 
-[Live console](https://34.47.255.231.sslip.io/) · [API docs](https://34.47.255.231.sslip.io/docs) · [Health](https://34.47.255.231.sslip.io/health)
+[**Open the live workspace**](https://34.47.255.231.sslip.io/) · [User guide](https://34.47.255.231.sslip.io/assets/guide.html) · [API reference](https://34.47.255.231.sslip.io/docs) · [Health](https://34.47.255.231.sslip.io/health) · [Verification report](TEST_REPORT.md)
 
-The console requires a separately supplied operator password. Automated gateway tests can create a disposable team via POST /api/eval/team without console access.
+Tomato’s 40 product teams need a common way to use AI without losing track of cost, reliability or customer privacy. This project puts one OpenAI-compatible gateway between applications and two real providers. The refund agent demonstrates how a support team uses it.
 
-OpenAI-compatible gateway with a shared operator console for two real providers. See ARCHITECTURE.md for trade-offs and TEST_REPORT.md for evidence. Intended for synthetic demos.
+> **Test login for v2.1** — Choose **Explore demo** or use **Operator sign-in** with the public demo password **`TomatoDemo`**. No username is required. This opens a fresh, restricted workspace. The code does not grant administrator access. Check the version at the health link above.
 
-## Judge path
+Each session lasts up to 30 minutes, with 20 requests per minute, 30,000 tokens and ₹2 of estimated usage. Reloading loses your session. Use only synthetic examples. Provider free-tier quotas can delay requests.
 
-Version 2.0 adds a public lab to the home page. Each button creates a disposable team and checks an actual response. Start with Provider outage, Semantic cache and Budget limit. The console and MCP require operator credentials. Never use real customer information. See [the checklist](EVALUATION.md) for exact evidence and limitations.
+[![Tomato AI home with live gateway status and interactive checks](docs/images/home.png)](https://34.47.255.231.sslip.io/)
 
-## Source map
+## Try three workflows
 
-| Location | Responsibility |
-|---|---|
-| gateway.py | ASGI entry point, bearer authentication and exact test hooks |
-| tomato/engine.py | Routing, retry, streaming, settlement and experiments |
-| tomato/guardrails.py | Recursive text redaction |
-| tomato/storage.py, ledger.py, worker.py | SQL, Redis, queue consumer and embedding index |
-| tomato/console_api.py | Team management, versioned evaluations and refund tool loop |
-| tomato/governance.py | Read-only MCP and redaction preview |
-| web/ | Static dashboard and standalone evaluator lab |
-| tests/ | Automated contract and regression tests |
+1. **Keep support online.** Run **Provider outage** on the homepage. The lab excludes Groq and verifies a Gemini response. Try **Semantic cache** to compare token counts for two similar questions.
+2. **Resolve a complaint.** Enter the demo, choose **Refund agent**, verify the missing cola on TOM-1024, then confirm ₹60. Repeat the claim. The ledger prevents a second refund. Open **Traces** and expand an attempt.
+3. **Decide which prompt to ship.** Open **Prompt studio** and run the two prepared versions on both providers. Refresh to inspect accuracy, latency, cost and individual failures. Promote a version, then use it in **Playground**. Demo promotions remain scoped to your session.
 
-## Local
-Use Python 3.12, create a virtual environment, then run the following from the project root.
+## What each feature solves
 
-    python -m pip install -r requirements.txt
-    cp .env.example .env
+| Operator question | Feature | Verification |
+|---|---|---|
+| Can our existing app stream and call tools? | M1 · Bearer keys, chat completions, SSE and function calls | [API contract](#api-contract) |
+| What happens during an outage? | M2 · Cost, speed or quality preference, retries, circuit cooldown and fallback | Playground → Simulate failure |
+| Why did support hit its limit? | M3 · RPM, token reservations, estimated INR and 80% alerts | Teams & keys → Review limits |
+| Can we avoid duplicate calls? | M4 · Team-scoped BGE vectors, threshold and TTL for eligible FAQs | Live tests → Semantic cache |
+| Are customer identifiers leaving the app? | M5 · Pattern redaction including Hindi digits, topic blocks and one JSON repair | Governance → Inspect input |
+| Can a bad prompt be rolled back? | M6 · Versioned templates, labeled cases, two-model comparisons and promotion | Prompt studio |
+| Which call failed and how much did it cost? | M7 · Redis Streams, separate writer, p50/p95, errors, spend and request timelines | Overview → Traces |
+| Can the model invent a refund? | M8 · Server-validated order, amount, confirmation and duplicate check | Refund agent |
+| How do we test a candidate? | G3 · Background shadow calls and paired status, latency and estimated cost | Experiments |
+| What else can operators measure? | Randomized A/B allocation, read-only MCP tools and Hindi PII checks | Experiments and Governance |
 
-Fill in .env privately. Set ADMIN_PASSWORD to a fresh random password, both provider keys, model IDs, EMBEDDINGS=on and both test flags to true for evaluation. Never put real keys in Git. Launch with
+### Screenshots
 
-    python -m uvicorn gateway:app --env-file .env --port 8080
+Captured from the local release with synthetic orders and live provider calls. The values are examples from that run.
 
-Open http://127.0.0.1:8080. Enter ADMIN_PASSWORD. Test login is password-only and must be supplied privately by the operator. /docs and the deployment evaluation hooks are public. Restrict exposure to synthetic fixtures and dedicated provider quotas. Disable hooks after judging.
+![Team metrics and request latency](docs/images/overview.png)
 
-## Five-minute demo
-1. Teams & keys → create Support. Save the key once. Select a routing policy and a cache threshold of 0.96.
-2. Playground → ask "What is the refund policy?" and "What is your refund policy?" without a forced outage. Inspect cache and cost in Traces. Try a provider outage, then a synthetic phone number.
-3. Prompt studio → save the default, edit it with the {message} variable and save again. Run comparison, refresh, inspect the case-level results, promote and select Use promoted prompt in Playground.
-4. Refund agent → verify missing item and confirm. Repeating should show Already refunded. Inspect the tool loop's gateway traces.
-5. Refresh Overview for spend, percentiles and failures. Metrics use the most recent 500 traces except cumulative team spend.
+<details><summary>Refund agent and verified INR receipt</summary>
 
-## Contracts
-POST /api/eval/team with {} or rpm, budget_inr and blocked_topics. GET /api/eval/providers. POST /v1/chat/completions accepts Authorization Bearer keys, model auto, stream and tools. X-Tomato-Chaos accepts fail-provider=groq or fail-provider=gemini. Use a non-streaming response_format.json_schema with inline schema for repair.
+![Refund result](docs/images/refund.png)
 
-## Verification
-Install requirements-dev.txt to include fakeredis and browser checks. Run python -m pytest -q with RUN_EMBEDDINGS=true to include vector boundaries. python benchmark.py uses loopback HTTP. Windows SQLite results for 50 concurrent SSE requests after one warm-up were p50 253.6 ms and p95 349.8 ms to first event after subtracting each paired provider duration. This misses the 50 ms goal. No cloud performance claim. python verify_live.py consumes real quota. python browser_check.py uses optional Playwright and installed Edge.
+</details>
 
-## Status
-Local exercises cover two providers, basic policy routing, retry, cooldown, RPM, usage settlement, restricted FAQ embeddings, PII patterns including Hindi digits, schema retry, prompt comparison, promotion, queue-backed traces and simulated refund tools. See ARCHITECTURE.md for limitations. The v2 source adds shadow comparisons, A/B assignment, Hindi PII previews, Redis Streams and an authenticated MCP tool endpoint. Check /health for version 2.0 before considering these live. See TEST_REPORT.md for hosted checks.
+<details><summary>Provider timing and trace details</summary>
 
-## AI usage log
-Codex assisted with requirements, design, implementation, shell packaging, debugging and tests. Groq and Gemini served synthetic smoke and evaluation prompts. No user credentials belong in this repository.
+![Trace explorer](docs/images/trace.png)
 
-## Budget notifications
-Open Operator sign-in. Notifications on named, active teams refresh every 30 seconds while the signed-in tab is visible. INR and token warnings appear at 80% usage. A critical message appears at the limit or if the next reservation would exceed the available balance. Review limits opens the affected team. A successful reservation or policy save clears the last denial. Usage warnings remain while applicable. No email is sent. Public test teams are excluded.
+</details>
 
-Optional SECOND_ADMIN_PASSWORD grants full operator and MCP access. Leave blank to disable. Use a unique private password. After changing the VM .env, recreate the gateway using sudo docker compose up -d --no-deps --force-recreate gateway from ~/tomato.
+<details><summary>Hindi and English privacy preview</summary>
+
+![PII inspection](docs/images/privacy.png)
+
+</details>
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A[Product teams] --> C[Caddy HTTPS]
+  B[Console and demo] --> C
+  subgraph API[FastAPI process]
+    D[Control plane] --> E[Refund tools]
+    D --> F[Evaluation jobs]
+    E --> G[Gateway engine]
+    F --> G
+    G --> H[Policy and budget checks]
+    H --> I{Eligible FAQ match?}
+    I -->|Miss or bypass| J[Router and retries]
+    I -->|Hit| K[Cached result]
+    G -. Sanitized event .-> Q[Bounded queue]
+  end
+  C --> D
+  C --> G
+  J --> L[Groq]
+  J --> M[Gemini]
+  H --> R[(Redis RPM)]
+  H --> P[(PostgreSQL)]
+  D --> P
+  Q --> S[Redis Stream]
+  S --> W[Trace worker]
+  W --> P
+```
+
+The control plane, evaluation jobs and gateway run in one FastAPI process. Caddy, PostgreSQL, Redis and the trace consumer run separately. The gateway checks budget before inference and sends sanitized trace events to a bounded queue so database trace writes stay off the request path. The same gateway applies to agent and evaluation traffic.
+
+[Data model and trade-offs](ARCHITECTURE.md) · [Full feature checklist](EVALUATION.md) · [Deployment](DEPLOYMENT.md)
+
+## API contract
+
+```python
+import httpx
+
+base = "https://34.47.255.231.sslip.io"
+with httpx.Client(base_url=base, timeout=45) as client:
+    team = client.post("/api/eval/team", json={"rpm": 5, "budget_inr": 1})
+    team.raise_for_status()
+    key = team.json()["api_key"]
+    reply = client.post(
+        "/v1/chat/completions",
+        headers={"Authorization": f"Bearer {key}", "X-Tomato-Chaos": "fail-provider=groq"},
+        json={"model": "auto", "messages": [{"role": "user", "content": "Reply OK"}]},
+    )
+    reply.raise_for_status()
+    print(reply.json()["choices"][0]["message"]["content"])
+```
+
+GET `/api/eval/providers` lists accepted provider names. Unknown models use team policy. Set `stream: true` for SSE or pass OpenAI-style `tools`. JSON schema repair requires a non-streaming request. Test hooks are environment-gated. Disable them after evaluation.
+
+## Run locally
+
+Python 3.12 from the repository root
+
+```shell
+python -m venv .venv
+# Activate the environment for your shell, then run
+python -m pip install -r requirements-dev.txt
+cp .env.example .env
+```
+
+Set a private ADMIN_PASSWORD, GROQ_API_KEY, GEMINI_API_KEY and model IDs. Tested with `openai/gpt-oss-20b` and `gemini-3.5-flash-lite`. Enable ENABLE_EVAL_HOOKS and ENABLE_CHAOS_TESTING for the lab. Set EMBEDDINGS=on for local semantic matching. Keep SECOND_ADMIN_PASSWORD private or blank. For Compose, also configure SITE and a random alphanumeric POSTGRES_PASSWORD.
+
+```shell
+python -m uvicorn gateway:app --env-file .env --port 8080
+```
+
+Open http://127.0.0.1:8080. Local mode defaults to SQLite, local fixed-window limits and a writer thread. Compose uses PostgreSQL, Redis and a separate trace worker.
+
+## Evidence and limitations
+
+- Run `python -m pytest -q` with RUN_EMBEDDINGS=true for the full suite. `python browser_check.py` uses installed Edge. `verify_lab.py`, `verify_live.py` and `capture_docs.py` use real provider quota.
+- G2 load test — `python benchmark.py` completed 50 concurrent local HTTP streams. Windows SQLite p50 was **253.6 ms** and p95 **349.8 ms** to first event after subtracting paired controlled upstream time. This includes loopback client transport and misses the 50 ms goal. No cloud latency claim.
+- Alerts refresh every 30 seconds in a visible signed-in tab. They cover INR and token usage, exhaustion and rejected reservations. Costs use configurable blended rates, not invoices. Quality routing uses a configured model preference.
+- This is a synthetic competition deployment. Pending reservations can survive crashes. Sessions and background evaluation tasks are process-local. Access expires but database records remain. Public test endpoints can consume quota. See [architecture](ARCHITECTURE.md) before considering production traffic.
+
+## Source map and AI usage
+
+`gateway.py` exposes the API. `tomato/` contains the inference engine, storage, worker, operator console, demo isolation and governance. `web/` contains the browser UI and guide. `tests/` contains regression checks.
+
+Codex assisted with design, code, UI, test execution, debugging, deployment scripts and documentation. Groq and Gemini provided synthetic inference, tool calls and evaluation results. Screenshots were captured from the application in Edge.

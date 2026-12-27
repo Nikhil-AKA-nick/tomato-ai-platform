@@ -639,3 +639,95 @@ a:focus-visible {
     font-size: clamp(34px, 9vw, 52px);
   }
 }
+
+.intro h1 {
+  font-size: clamp(36px, 4.2vw, 58px);
+}
+.actions {
+  margin-bottom: 12px;
+}
+.actions button.entry {
+  border: none;
+  font-weight: 650;
+}
+.manual {
+  display: block;
+  color: #bbd1d4;
+  margin: 22px 12px;
+  padding-top: 18px;
+  border-top: 1px solid #40565c;
+}
+#tour:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+  background: #e7f2f0;
+  border: 1px solid #c3e2df;
+  padding: 12px 16px;
+  border-radius: 12px;
+  color: #1c554e;
+}
+#tour button {
+  padding: 7px 12px;
+  font-size: 13px;
+}
+@media (max-width: 800px) {
+  .manual {
+    margin: 4px;
+    padding: 4px;
+    border: none;
+  }
+  .intro h1 {
+    font-size: clamp(30px, 7vw, 46px);
+  }
+  .top .row {
+    flex-wrap: wrap;
+  }
+}
+.guide {
+  max-width: 930px;
+  margin: auto;
+  padding: 22px;
+}
+.guide article {
+  padding: 26px;
+}
+.guide h1 {
+  font-size: 36px;
+  line-height: 1.15;
+}
+.guide summary {
+  cursor: pointer;
+  font-size: 17px;
+  font-weight: 650;
+}
+.guide details {
+  padding: 16px 0;
+  border-bottom: 1px solid #e5ebed;
+}
+.guide details p {
+  margin: 10px 0 0;
+}
+
+.spans {
+  padding: 14px 0;
+  min-width: 260px;
+}
+.spanline {
+  margin: 5px 0 10px;
+  height: 6px;
+  border-radius: 4px;
+  background: #edf1f2;
+  overflow: hidden;
+}
+.spanline div {
+  background: #268779;
+  height: 100%;
+}
+@media (min-width: 1100px) {
+  #view > .grid:has(strong) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

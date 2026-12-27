@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Tomato AI · Field guide</title
+  ><link rel="stylesheet" href="/assets/theme.css" />
+  <div class="guide">
+    <div class="top">
+      <b class="logo"><i></i>Tomato AI</b><a href="/">← Gateway</a
+      ><a href="/docs">API reference ↗</a>
+    </div>
+    <h1>Operate the gateway</h1>
+    <p>
+      Explore demo creates a 30-minute support workspace. You can also open
+      Operator sign-in and enter the public demo code <code>TomatoDemo</code>.
+      Use synthetic inputs. Your session ends on reload. Provider calls use real
+      quota.
+    </p>
+    <article>
+      <div class="eyebrow">THREE-MINUTE TOUR</div>
+      <h2>Resolve a missing drink</h2>
+      <ol>
+        <li>
+          Open <b>Refund agent</b>, choose TOM-1024 and verify the missing cola.
+          The model requests get_order and the server checks the order.
+        </li>
+        <li>
+          Confirm ₹60. Try again to verify the mock ledger prevents duplicate
+          refunds.
+        </li>
+        <li>
+          Open <b>Traces</b> and refresh. Expand Details to inspect attempts,
+          token use, estimated spend and latency.
+        </li>
+        <li>
+          Open <b>Playground</b>, simulate failure of the preferred provider and
+          send a new question. Compare the attempt list with the previous trace.
+        </li>
+      </ol>
+      <a href="/#lab">Try the public checks →</a>
+    </article>
+    <article>
+      <h2>Choose a task</h2>
+      <details open>
+        <summary>Investigate slow responses or an outage</summary>
+        <p>
+          Overview shows p50 (median) and p95 (95% at or below this time).
+          Inspect spikes in Traces. Fastest uses observed latency, cheapest uses
+          configured rates, and quality prefers Gemini. An outage test bypasses
+          cache. A stream already sending text cannot switch models safely.
+        </p>
+      </details>
+      <details>
+        <summary>Control team spend and alerts</summary>
+        <p>
+          Teams &amp; keys sets RPM, INR and token limits. Save changes with
+          Update selected team. Warnings begin at 80%. A request may be blocked
+          earlier when its maximum possible cost exceeds the remaining balance.
+          Review limits opens the team. Alerts refresh every 30 seconds while
+          visible. Costs use illustrative INR rates. Demo caps are ₹2, 30,000
+          tokens and 20 requests per minute. Only operators can create or revoke
+          keys.
+        </p>
+      </details>
+      <details>
+        <summary>Save tokens without mixing customer data</summary>
+        <p>
+          Run the Semantic cache check on the homepage. The first FAQ calls a
+          provider and the second paraphrase should report zero billed tokens.
+          Adjust similarity and lifetime in Teams &amp; keys. Keep personal
+          questions and order lookups out of the cache.
+        </p>
+      </details>
+      <details>
+        <summary>Check privacy and structured output</summary>
+        <p>
+          Choose Governance → Inspect input for a sanitized Hindi and English
+          preview. Block topics in team settings. Use Schema check on the
+          homepage to test JSON. The gateway can request one repair. Patterns
+          can miss unusual formats. Never paste real customer records.
+        </p>
+      </details>
+      <details>
+        <summary>Compare and promote prompts</summary>
+        <p>
+          Prompt studio compares the latest two versions with each model. Keep
+          {message} in templates. Edit the labeled cases, run comparison, then
+          refresh. Review case details, exact-match accuracy, cost and latency.
+          Promote the preferred template. In Playground choose Use promoted
+          prompt. Promote a prior version to roll back. Demo promotion only
+          affects your workspace.
+        </p>
+      </details>
+      <details>
+        <summary>Measure model changes safely</summary>
+        <p>
+          In Experiments set Gemini allocation to 50% for random A/B assignment.
+          Shadow sampling at 100% sends eligible requests to the alternate
+          provider in the background. Send a simple new Playground message
+          without tools, PII or chaos. Refresh Experiments and compare results.
+          Both calls consume budget. Set both values to zero when finished.
+        </p>
+      </details>
+      <details>
+        <summary>Ask about operations</summary>
+        <p>
+          Governance offers read-only MCP tools for provider health, recent
+          failures and yesterday’s highest spender in IST. A new demo has no
+          prior-day data. API clients use POST /mcp and the X-Admin header with
+          an authorized credential.
+        </p>
+      </details>
+      <details>
+        <summary>Connect an application</summary>
+        <p>
+          Use the origin plus /v1 as the OpenAI base URL and a team key as
+          Bearer authorization. Use model auto for policy routing. For automated
+          testing POST {} to /api/eval/team. Keep the returned key private. GET
+          /api/eval/providers lists valid chaos names. Send X-Tomato-Chaos with
+          fail-provider=groq to simulate an outage.
+        </p>
+      </details>
+    </article>
+    <p>
+      401 · Check sign-in or key validity. 403 · Review blocked topics or demo
+      permissions. 429 · Check team limits and provider cooldown. 503 · Wait for
+      recovery and retry.
+    </p>
+  </div>
+</html>

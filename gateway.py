@@ -45,7 +45,7 @@ def digest(key):
 def create_app(providers=None, transport=None, database_url=None):
     app = FastAPI(
         title="Tomato AI Gateway",
-        version="2.0",
+        version="2.1",
         description="OpenAI-compatible inference, evaluation and governance",
     )
     url = database_url or (
@@ -61,7 +61,7 @@ def create_app(providers=None, transport=None, database_url=None):
 
     @app.get("/health")
     def health():
-        return {"configured_providers": len(providers), "version": "2.0"}
+        return {"configured_providers": len(providers), "version": "2.1"}
 
     if os.getenv("ENABLE_EVAL_HOOKS") == "true":
 

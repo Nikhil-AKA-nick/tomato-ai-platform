@@ -1,3 +1,4 @@
+from tomato.demo import scope, register
 import os, secrets, json, asyncio, time
 from fastapi import HTTPException, Header, Depends, BackgroundTasks
 from fastapi.responses import FileResponse
@@ -36,11 +37,22 @@ def mount(app, engine, store, digest):
     secondary = os.getenv("SECOND_ADMIN_PASSWORD", "")
     lock = asyncio.Lock()
 
-    def admin(x_admin: str = Header("")):
+    resolve_session = register(app, store, db, digest, DEFAULT)
+
+    async def admin(x_admin: str = Header("")):
+        session = resolve_session(x_admin) if x_admin.startswith("demo_") else None
         primary_ok = secrets.compare_digest(x_admin.encode(), secret.encode())
         secondary_ok = secrets.compare_digest(x_admin.encode(), secondary.encode())
-        if not secret or not x_admin or not (primary_ok or secondary_ok):
+        if not session and (
+            not secret or not x_admin or not (primary_ok or secondary_ok)
+        ):
             raise HTTPException(401, "Enter the console password")
+
+        marker = scope.set(session)
+        try:
+            yield
+        finally:
+            scope.reset(marker)
 
     protected = [Depends(admin)]
     from tomato.governance import mount_governance
@@ -61,6 +73,8 @@ def mount(app, engine, store, digest):
 
     @app.post("/console/revoke", dependencies=protected)
     def revoke(data: dict):
+        if scope.get():
+            raise HTTPException(403, "Operator only")
         db.change(context(data), lambda p: p.update(revoked=True))
         return {"revoked": True}
 
@@ -80,6 +94,7 @@ def mount(app, engine, store, digest):
     def state():
         return dict(
             models={n: v[0] for n, v in engine.providers.items()},
+            demo=bool(scope.get()),
             teams=db.list_teams(),
             traces=db.rows("trace", 500),
             prompts=db.rows("prompt"),
@@ -97,6 +112,15 @@ def mount(app, engine, store, digest):
 
     @app.post("/console/team", dependencies=protected)
     def team(config: Config, team_id: str = ""):
+        if scope.get() and (
+            not team_id
+            or config.rpm > 20
+            or config.budget_inr > 2
+            or config.token_budget > 30000
+        ):
+            raise HTTPException(
+                403, "Demo limits: one team, 20 RPM, 2 INR, 30000 tokens"
+            )
         if team_id:
             k = db.resolve(team_id)
             if not k:
@@ -236,6 +260,8 @@ def mount(app, engine, store, digest):
     async def evaluate_latest(data: dict, tasks: BackgroundTasks):
         versions = db.rows("prompt", 2)
         cases = sanitize(data["cases"])
+        if scope.get() and len(cases) > 2:
+            raise HTTPException(400, "Demo supports two cases")
         if (
             len(versions) != 2
             or not 1 <= len(cases) <= 10
@@ -263,6 +289,14 @@ def mount(app, engine, store, digest):
         confirmed = data.get("confirm") is True
         rid = "refund-" + k[:16] + order
         tool = "issue_refund" if confirmed else "get_order"
+        if db.get(rid):
+            return dict(
+                status="Already refunded",
+                tool="get_refund_status",
+                order=order,
+                **item,
+                summary=f"Order {order} already has a ₹{item['amount']} refund. No second refund was issued.",
+            )
         if confirmed and not db.get("quote-" + rid):
             raise HTTPException(409, "Verify missing item first")
         spec = dict(
@@ -282,7 +316,7 @@ def mount(app, engine, store, digest):
                 role="system",
                 content="Use the provided tool for order "
                 + order
-                + ". After its result, summarize it briefly.",
+                + ". Use exactly the order ID supplied.",
             ),
             dict(
                 role="user",
@@ -317,25 +351,11 @@ def mount(app, engine, store, digest):
             else:
                 db.put("quote", dict(order=order), "quote-" + rid)
         outcome = dict(status=status, tool=tool, order=order, **item)
-        messages.extend(
-            [
-                dict(
-                    role="assistant",
-                    content=msg.get("content") or "",
-                    tool_calls=[action],
-                ),
-                dict(
-                    role="tool", tool_call_id=action["id"], content=json.dumps(outcome)
-                ),
-            ]
-        )
-        try:
-            summary = await call(
-                k,
-                dict(model="auto", messages=messages, tools=[spec], tool_choice="none"),
-                internal=True,
-            )
-            outcome["summary"] = summary["choices"][0]["message"]["content"]
-        except Exception:
-            outcome["summary"] = "See verified order status."
+        # Monetary amounts and final status always come from the ledger.
+        amount = item["amount"]
+        outcome["summary"] = {
+            "Eligible": f"Order {order} qualifies for ₹{amount} for the missing {item['item']}. Confirm to record the mock refund.",
+            "Refunded": f"Recorded a ₹{amount} refund for the missing {item['item']} on {order}. No real funds moved.",
+            "Already refunded": f"Order {order} already has a ₹{amount} refund. No second refund was issued.",
+        }[status]
         return outcome

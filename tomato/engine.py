@@ -45,6 +45,7 @@ class Engine:
             hit=False,
             fallback=False,
             attempts=[],
+            spans=[],
             request=uuid.uuid4().hex[:12],
         )
         trace["shadow_of"] = parent
@@ -76,6 +77,10 @@ class Engine:
         body = clean
         msgs = body.get("messages", [])
         fmt = body.get("response_format") or {}
+        if not isinstance(fmt, dict) or not isinstance(
+            fmt.get("json_schema", {}), dict
+        ):
+            fail(400, "Invalid response_format")
         schema = fmt.get("json_schema", {}).get("schema")
         if schema is not None:
             if body.get("stream") or '"$ref"' in json.dumps(schema):
@@ -180,6 +185,12 @@ class Engine:
             p["held_inr"] = max(0, p.get("held_inr", 0) - hold * rate / 1e6)
             p["tokens"] = p.get("tokens", 0) + tokens
             p["spent"] = round(p.get("spent", 0) + charge, 9)
+            trace["input_tokens"] = trace.get("input_tokens", 0) + (
+                usage.get("prompt_tokens") or 0
+            )
+            trace["output_tokens"] = trace.get("output_tokens", 0) + (
+                usage.get("completion_tokens") or 0
+            )
             trace["tokens"] += tokens
             trace["cost"] += charge
 
@@ -246,6 +257,14 @@ class Engine:
                     response = await self.client.send(req, stream=True)
                     status = response.status_code
                     trace["attempts"].append([n, status])
+                    trace["spans"].append(
+                        dict(
+                            provider=n,
+                            start_ms=round((tick - started) * 1000, 1),
+                            headers_ms=round((time.monotonic() - tick) * 1000, 1),
+                            status=status,
+                        )
+                    )
                     if status != 200:
                         if status not in (408, 429) and status < 500:
                             state.update(until=0, failures=0)
@@ -343,6 +362,14 @@ class Engine:
                 except (httpx.TransportError, ValueError):
                     if response is None:
                         trace["attempts"].append([n, "transport error"])
+                        trace["spans"].append(
+                            dict(
+                                provider=n,
+                                start_ms=round((tick - started) * 1000, 1),
+                                headers_ms=round((time.monotonic() - tick) * 1000, 1),
+                                status="failed",
+                            )
+                        )
                     if status_if_known(response) == 429:
                         delay = response.headers.get("retry-after", "30")
                         state["until"] = time.monotonic() + min(

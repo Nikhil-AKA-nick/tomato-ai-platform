@@ -9,7 +9,8 @@
     <div class="top">
       <b class="logo"><i></i>Tomato AI</b>
       <div class="row">
-        <a href="/docs">API reference ↗</a>
+        <a href="/assets/guide.html">Documentation</a
+        ><a href="/docs">API reference ↗</a>
         <button id="openLogin" onclick="$('access').showModal()">
           Operator sign-in →
         </button>
@@ -18,15 +19,20 @@
     <div class="landing">
       <section class="intro">
         <div class="eyebrow">LLM GATEWAY &nbsp; / &nbsp; OPERATIONS</div>
-        <h1>Route requests.<br />Control <em>AI spend.</em></h1>
+        <h1>Keep support online.<br /><em>Control AI spend.</em></h1>
         <p>
-          Manage model routing, enforce team budgets and trace every provider
-          attempt through one OpenAI-compatible API.
+          Route requests around outages, protect customer details and compare
+          prompts before rollout. One OpenAI-compatible gateway for every team.
         </p>
         <div class="row actions">
-          <a href="#lab" class="entry">Explore live tests ↓</a
-          ><small>No sign-in required</small>
+          <button id="demo" class="entry" onclick="openDemo()">
+            Explore demo →
+          </button>
+          <a href="#lab">Run live checks ↓</a>
         </div>
+        <small id="demoStatus" role="status"
+          >Private demo session · 30 minutes · Synthetic data only</small
+        >
       </section>
       <section id="monitor" aria-label="Gateway status">
         <div class="row">
@@ -92,16 +98,20 @@
     <aside>
       <b class="logo"><i></i>Tomato AI</b><small>Workspace</small>
       <nav id="nav"></nav>
+      <a class="manual" href="/assets/guide.html" target="_blank" rel="noopener"
+        >Documentation ↗</a
+      >
     </aside>
     <main>
       <header>
-        <b>Platform &nbsp; / &nbsp; Operations</b>
+        <b id="workspace">Platform &nbsp; / &nbsp; Operations</b>
         <div class="row">
           <select id="team" aria-label="Current team"></select
           ><button onclick="refresh()">Refresh</button
           ><button onclick="location.reload()">Sign out</button>
         </div>
       </header>
+      <div id="tour" hidden></div>
       <div id="alerts" aria-live="polite"></div>
       <p id="notice"></p>
       <div id="view"></div>

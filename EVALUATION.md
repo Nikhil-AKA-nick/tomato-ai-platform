@@ -1,6 +1,6 @@
 # Evaluation guide
 
-Check GET /health for version 2.0 and two providers. The public lab needs no credentials. Use synthetic requests. Obtain the operator password privately. Never put a password or provider key in the repository.
+Check GET /health for version 2.1 and two providers. The public lab needs no credentials. Use synthetic requests. Choose Explore demo or enter TomatoDemo at Operator sign-in. Full administrative key management requires a private operator password. Never put a password or provider key in the repository.
 
 | Area | How to verify |
 |---|---|

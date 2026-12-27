@@ -34,7 +34,7 @@ for _ in range(40):
     try:
         with urllib.request.urlopen("http://localhost:8000/health",timeout=2) as r:
             state=json.load(r)
-        if state.get("version")=="2.0" and state["configured_providers"]==2:
+        if state.get("version")=="2.1" and state["configured_providers"]==2:
             print(state)
             break
     except OSError:

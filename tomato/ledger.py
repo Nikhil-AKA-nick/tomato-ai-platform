@@ -1,3 +1,4 @@
+from tomato.demo import scope
 import json, time, threading, queue, uuid, os
 from sqlalchemy import Table, Column, String, JSON, Float, select, delete, update
 from tomato.storage import metadata, teams
@@ -23,6 +24,9 @@ class Ledger:
 
     def put(self, kind, data, key=None):
         key = key or uuid.uuid4().hex
+        if scope.get() and kind in ("prompt", "run", "active"):
+            kind = kind + "-" + scope.get()[:16]
+            key = kind if key == "production" else key
         with self.lock, self.db.begin() as c:
             c.execute(delete(records).where(records.c.id == key))
             c.execute(
@@ -31,12 +35,22 @@ class Ledger:
         return key
 
     def rows(self, kind, limit=100):
+        query = select(records)
+        if scope.get():
+            if kind in ("prompt", "run", "active"):
+                kind = kind + "-" + scope.get()[:16]
+            elif kind in ("trace", "refund"):
+                query = query.where(
+                    records.c.data["team"].as_string() == scope.get()[:16]
+                )
+            else:
+                return []
+
         with self.lock, self.db.connect() as c:
             return [
                 dict(r.data, id=r.id, stamp=r.stamp)
                 for r in c.execute(
-                    select(records)
-                    .where(records.c.kind == kind)
+                    query.where(records.c.kind == kind)
                     .order_by(records.c.stamp.desc())
                     .limit(limit)
                 )
@@ -57,6 +71,8 @@ class Ledger:
                 )
             ):
                 team = row["team"]
+                if scope.get() and team != scope.get()[:16]:
+                    continue
                 totals[team] = totals.get(team, 0) + row["cost"]
         return totals
 
@@ -72,9 +88,18 @@ class Ledger:
 
     def list_teams(self):
         with self.db.connect() as c:
-            return [dict(r.policy, id=r.digest[:16]) for r in c.execute(select(teams))]
+            query = select(teams)
+            if scope.get():
+                query = query.where(teams.c.digest == scope.get())
+            return [
+                dict(r.policy, id=r.digest[:16])
+                for r in c.execute(query)
+                if scope.get() or not r.policy.get("demo")
+            ]
 
     def resolve(self, short):
+        if scope.get():
+            return scope.get() if short == scope.get()[:16] else None
         with self.db.connect() as c:
             return c.scalar(
                 select(teams.c.digest).where(teams.c.digest.startswith(short))

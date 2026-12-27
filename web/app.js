@@ -42,6 +42,10 @@ async function api(path, data) {
 $("signin").onsubmit = async (e) => {
   e.preventDefault();
   token = $("password").value;
+  if (token === "TomatoDemo") {
+    $("access").close();
+    return openDemo();
+  }
   try {
     await refresh();
     $("access").close();
@@ -68,7 +72,51 @@ async function refresh() {
     .join("");
   $("team").value = selected;
   renderAlerts(S.teams);
+  if (S.demo) {
+    $("workspace").textContent = "Demo · 20 RPM · ₹2 · 30k tokens";
+    $("tour").hidden = false;
+    $("tour").innerHTML =
+      '<b>Try a workflow</b><button onclick="go(5)">Resolve a refund</button><button onclick="go(4)">Compare prompts</button><button onclick="go(6)">Inspect PII</button>';
+  }
   go(page);
+}
+async function openDemo() {
+  $("demo").disabled = true;
+  $("demoStatus").textContent = "Preparing your support workspace…";
+  try {
+    token = (await api("demo", { password: "TomatoDemo" })).session;
+    await refresh();
+    $("welcome").hidden = true;
+    $("shell").hidden = false;
+    window.scrollTo(0, 0);
+  } catch (e) {
+    $("demoStatus").textContent = e.message;
+  } finally {
+    $("demo").disabled = false;
+  }
+}
+function attemptChart(t) {
+  if (!t.spans?.length) return "";
+  return (
+    '<div class="spans"><b>Time to response headers</b>' +
+    t.spans
+      .map(
+        (x) =>
+          "<div>" +
+          esc(x.provider) +
+          " · " +
+          esc(x.status) +
+          " · " +
+          Number(x.headers_ms) +
+          ' ms</div><div class="spanline"><div style="margin-left:' +
+          Math.min(100, (100 * x.start_ms) / Math.max(1, t.ms)) +
+          "%;width:" +
+          Math.max(1, (100 * x.headers_ms) / Math.max(1, t.ms)) +
+          '%"></div></div>',
+      )
+      .join("") +
+    "</div>"
+  );
 }
 function traces(rows) {
   return (
@@ -105,7 +153,9 @@ function traces(rows) {
                 .filter(Boolean)
                 .join(" · ")
                 .concat(" Details") +
-              "</summary><pre>" +
+              "</summary>" +
+              attemptChart(t) +
+              "<pre>" +
               esc(JSON.stringify(t, null, 2)) +
               "</pre></details>",
           ]),
@@ -139,7 +189,7 @@ function go(i) {
       pct = (f) =>
         ((100 * r.filter(f).length) / (r.length || 1)).toFixed(1) + "%";
     h +=
-      "<p>Across all teams · latest " +
+      (S.demo ? "<p>Support lab · latest " : "<p>Across all teams · latest ") +
       r.length +
       " requests · " +
       S.dropped +
@@ -210,7 +260,10 @@ function go(i) {
       traces(r.filter((x) => x.team === selected));
   if (i === 3) {
     h +=
-      '<p>Create a team with a new key or edit the selected team. Keys appear only once.</p><article><div class="grid">' +
+      (S.demo
+        ? "<p>Edit your demo policy within the workspace caps.</p>"
+        : "<p>Create or edit a team. Keys appear only once.</p>") +
+      '<article><div class="grid">' +
       Object.entries({
         name: ["Team name", t.name || "Support"],
         rpm: ["Requests / minute", t.rpm ?? 30],
@@ -324,11 +377,13 @@ function go(i) {
       t,
       r.filter((x) => x.team === selected),
     );
-  if (i === 5) h += traces(r.filter((x) => x.team === selected).slice(0, 4));
-  if (i === 3 && selected)
+
+  if (i === 3 && selected && !S.demo)
     h +=
       '<article><h2>Key lifecycle</h2><p>Revocation permanently disables inference for this team key.</p><button onclick="revokeKey()">Revoke selected key</button></article>';
   $("view").innerHTML = h;
+  if (S.demo && i === 3)
+    $("view").querySelector('[onclick="save(false)"]')?.remove();
 }
 function send(active) {
   run("chat", { message: $("message").value, fail: $("fail").value, active });

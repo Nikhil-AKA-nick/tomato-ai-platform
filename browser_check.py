@@ -28,6 +28,12 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as path:
         if os.getenv("CAPTURE_PREVIEW"):
             page.screenshot(path="preview.png", full_page=True)
         page.click("#openLogin")
+        page.fill("#password", "TomatoDemo")
+        page.click("#signin button")
+        page.wait_for_selector("#tour button")
+        assert page.locator(".manual").is_visible()
+        page.reload()
+        page.click("#openLogin")
         page.fill("#password", os.environ["ADMIN_PASSWORD"])
         page.click("#signin button")
         page.click("text=Teams & keys")
