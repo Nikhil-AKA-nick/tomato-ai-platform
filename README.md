@@ -4,9 +4,18 @@
 
 Tomato’s 40 product teams need a common way to use AI without losing track of cost, reliability or customer privacy. This project puts one OpenAI-compatible gateway between applications and two real providers. The refund agent demonstrates how a support team uses it.
 
-> **Test login for v2.1** — Choose **Explore demo** or use **Operator sign-in** with the public demo password **`TomatoDemo`**. No username is required. This opens a fresh, restricted workspace. The code does not grant administrator access. Check the version at the health link above.
+## Interviewer access
 
-Each session lasts up to 30 minutes, with 20 requests per minute, 30,000 tokens and ₹2 of estimated usage. Reloading loses your session. Use only synthetic examples. Provider free-tier quotas can delay requests.
+[Open Tomato AI](https://34.47.255.231.sslip.io/) and select **Operator sign-in**. No username is required.
+
+| Access | Password | What you can test |
+|---|---|---|
+| Demo | `TomatoDemo` | Explore a dedicated workspace, run evaluations and resolve mock refunds. |
+| Full administrator | Provided privately by the project owner | Create and revoke keys, change budgets and inspect all teams. |
+
+For one-click access, select **Explore demo** on the homepage.
+
+Each demo session lasts up to 30 minutes, with 20 requests per minute, 30,000 tokens and ₹2 of estimated usage. Reloading loses your session. Use only synthetic examples. Provider free-tier quotas can delay requests.
 
 [![Tomato AI home with live gateway status and interactive checks](docs/images/home.png)](https://34.47.255.231.sslip.io/)
 
@@ -20,16 +29,16 @@ Each session lasts up to 30 minutes, with 20 requests per minute, 30,000 tokens 
 
 | Operator question | Feature | Verification |
 |---|---|---|
-| Can our existing app stream and call tools? | M1 · Bearer keys, chat completions, SSE and function calls | [API contract](#api-contract) |
-| What happens during an outage? | M2 · Cost, speed or quality preference, retries, circuit cooldown and fallback | Playground → Simulate failure |
-| Why did support hit its limit? | M3 · RPM, token reservations, estimated INR and 80% alerts | Teams & keys → Review limits |
-| Can we avoid duplicate calls? | M4 · Team-scoped BGE vectors, threshold and TTL for eligible FAQs | Live tests → Semantic cache |
-| Are customer identifiers leaving the app? | M5 · Pattern redaction including Hindi digits, topic blocks and one JSON repair | Governance → Inspect input |
-| Can a bad prompt be rolled back? | M6 · Versioned templates, labeled cases, two-model comparisons and promotion | Prompt studio |
-| Which call failed and how much did it cost? | M7 · Redis Streams, separate writer, p50/p95, errors, spend and request timelines | Overview → Traces |
-| Can the model invent a refund? | M8 · Server-validated order, amount, confirmation and duplicate check | Refund agent |
-| How do we test a candidate? | G3 · Background shadow calls and paired status, latency and estimated cost | Experiments |
-| What else can operators measure? | Randomized A/B allocation, read-only MCP tools and Hindi PII checks | Experiments and Governance |
+| Can our existing app stream and call tools? | 1 · Bearer keys, chat completions, SSE and function calls | [API contract](#api-contract) |
+| What happens during an outage? | 2 · Cost, speed or quality preference, retries, circuit cooldown and fallback | Playground → Simulate failure |
+| Why did support hit its limit? | 3 · RPM, token reservations, estimated INR and 80% alerts | Teams & keys → Review limits |
+| Can we avoid duplicate calls? | 4 · Team-scoped BGE vectors, threshold and TTL for eligible FAQs | Live tests → Semantic cache |
+| Are customer identifiers leaving the app? | 5 · Pattern redaction including Hindi digits, topic blocks and one JSON repair | Governance → Inspect input |
+| Can a bad prompt be rolled back? | 6 · Versioned templates, labeled cases, two-model comparisons and promotion | Prompt studio |
+| Which call failed and how much did it cost? | 7 · Redis Streams, separate writer, p50/p95, errors, spend and request timelines | Overview → Traces |
+| Can the model invent a refund? | 8 · Server-validated order, amount, confirmation and duplicate check | Refund agent |
+| How do we test a candidate? | 9 · Background shadow calls and paired status, latency and estimated cost | Experiments |
+| What else can operators measure? | 10 · Randomized A/B allocation, read-only MCP tools and Hindi PII checks | Experiments and Governance |
 
 ### Screenshots
 
