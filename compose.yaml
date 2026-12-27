@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      retries: 15
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+  gateway:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@db/postgres
+      REDIS_URL: redis://redis:6379
+      ENABLE_EVAL_HOOKS: "true"
+      ENABLE_CHAOS_TESTING: "true"
+      EMBEDDINGS: "on"
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?required}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+  edge:
+    image: caddy:2-alpine
+    environment:
+      SITE: ${SITE:?required}
+    ports: ["80:80","443:443"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro","certs:/data"]
+    restart: unless-stopped
+volumes:
+  dbdata:
+  certs:

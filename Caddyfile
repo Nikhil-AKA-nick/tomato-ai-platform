@@ -1,0 +1,8 @@
+{$SITE} {
+    request_body {
+        max_size 128KB
+    }
+    reverse_proxy gateway:8000 {
+        flush_interval -1
+    }
+}

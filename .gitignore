@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+*.db*
+*.pem
+*.key
+*credentials*.json
+*service-account*.json
+node_modules/
+.next/
+*.log
+tomato-release.zip

@@ -1,0 +1,1 @@
+See README for implemented features. Remaining release gates include real VM and public GitHub deployment, service integration, pricing calibration, distributed worker durability, security review, p95 performance, shadow/A-B/MCP, incognito checks and walkthrough.

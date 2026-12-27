@@ -1,0 +1,34 @@
+﻿# Tomato AI Platform
+
+OpenAI-compatible gateway with a shared operator console for two real providers. See ARCHITECTURE.md for trade-offs and TEST_REPORT.md for evidence. Intended for synthetic demos.
+
+## Local
+Use Python 3.12, create a virtual environment, then run the following from the project root.
+
+    python -m pip install -r requirements.txt
+    cp .env.example .env
+
+Fill in .env privately. Set ADMIN_PASSWORD to a fresh random password, both provider keys, model IDs, EMBEDDINGS=on and both test flags to true for evaluation. Never put real keys in Git. Launch with
+
+    python -m uvicorn gateway:app --env-file .env --port 8080
+
+Open http://127.0.0.1:8080. Enter ADMIN_PASSWORD. Test login is password-only and must be supplied privately by the operator. /docs and the deployment evaluation hooks are public. Restrict exposure to synthetic fixtures and dedicated provider quotas. Disable hooks after judging.
+
+## Five-minute demo
+1. Teams & keys → create Support. Save the key once. Select a routing policy and a cache threshold of 0.96.
+2. Playground → ask "What is the refund policy?" and "What is your refund policy?" without a forced outage. Inspect cache and cost in Traces. Try a provider outage, then a synthetic phone number.
+3. Prompt studio → save the default, edit it with the {message} variable and save again. Run comparison, refresh, inspect the case-level results, promote and select Use promoted prompt in Playground.
+4. Refund agent → verify missing item and confirm. Repeating should show Already refunded. Inspect the tool loop's gateway traces.
+5. Refresh Overview for spend, percentiles and failures. Metrics use the most recent 500 traces except cumulative team spend.
+
+## Contracts
+POST /api/eval/team with {} or rpm, budget_inr and blocked_topics. GET /api/eval/providers. POST /v1/chat/completions accepts Authorization Bearer keys, model auto, stream and tools. X-Tomato-Chaos accepts fail-provider=groq or fail-provider=gemini. Use a non-streaming response_format.json_schema with inline schema for repair.
+
+## Verification
+Run python -m pytest -q with RUN_EMBEDDINGS=true to include vector boundaries. python benchmark.py uses loopback HTTP. Windows SQLite results for 50 concurrent SSE requests after one warm-up were p50 489.9 ms and p95 647.4 ms to first event after subtracting each paired provider duration. This misses the 50 ms goal. No cloud performance claim. python verify_live.py consumes real quota. python browser_check.py uses optional Playwright and installed Edge.
+
+## Status
+Local exercises cover two providers, basic policy routing, retry, cooldown, RPM, usage settlement, restricted FAQ embeddings, PII patterns including Hindi digits, schema retry, prompt comparison, promotion, queue-backed traces and simulated refund tools. See ARCHITECTURE.md for limitations. Shadow traffic, A/B and MCP are pending. No hosted verification yet.
+
+## AI usage log
+Codex assisted with requirements, design, implementation, shell packaging, debugging and tests. Groq and Gemini served synthetic smoke and evaluation prompts. No user credentials belong in this repository.

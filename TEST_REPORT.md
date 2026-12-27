@@ -1,0 +1,5 @@
+# Local contract tests
+Four passed using simulated providers. Hooks disabled, bearer and limits, 429 fallback, chaos bypass with SSE terminator and tools forwarding. One Starlette test client deprecation warning. No real model, cloud, concurrency or latency verification.
+Second checkpoint: 6 local tests passed including SQLite restart and nested redaction. Direct smoke.py text, SSE and tool requests returned usage for both configured providers. Local TestClient auto chat returned 200 with choices for each chaos exclusion against real APIs. Docker engine unavailable. No hosted or load tests.
+Latest checkpoint. 10 tests passed with RUN_EMBEDDINGS=true. Headless Edge verified login, team creation and 6 tabs at 1200 and 390 px. Live Groq/Gemini test returned 13 traces, 2234 tokens, 4 comparison results and 0 API errors. Refund progressed Eligible, Refunded, Already refunded. Loopback SQLite benchmark p95 647.4 ms for 50 streams after WAL. Cloud deployment, Redis and PostgreSQL not verified.
+Verified FAQ miss then paraphrase hit through the local dashboard API with the BGE embedding model.

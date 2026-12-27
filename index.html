@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tomato · AI Operations</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#18232d;font:14px/1.55 system-ui}aside{background:#14252c;color:white;position:fixed;inset:0 auto 0 0;width:220px;padding:26px 16px}b.logo{display:block;font-size:22px;letter-spacing:-1px;padding:0 12px 32px}i{display:inline-block;background:#ff583e;width:19px;height:19px;border-radius:50%;margin-right:9px;vertical-align:-1px;box-shadow:inset -4px -3px #e13d27}small,label{color:#60717e;font-size:12px;font-weight:600}aside small{color:#90a7af;text-transform:uppercase;letter-spacing:2px;margin:14px}button,input,textarea,select{font:inherit;border:1px solid #d8dfe4;padding:10px 14px;border-radius:9px;color:inherit;background:white;max-width:100%}button{cursor:pointer;font-weight:600}button:hover{filter:brightness(.94)}button.primary{background:#d83724;color:white;border-color:transparent}nav button{display:block;width:100%;background:none;border:0;color:#c8d5db;text-align:left;margin:5px 0}nav button.active,nav button:hover{background:#30434a;color:white}main{margin-left:220px;padding:28px 4vw;max-width:1650px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #dde3e6;padding-bottom:20px}h1{letter-spacing:-1px;font-size:30px;margin:24px 0 4px}h2{margin:0 0 14px;font-size:17px}p{margin:6px 0 20px;color:#637483}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px;margin-bottom:18px}article{border:1px solid #dfe5e9;border-radius:14px;background:white;padding:21px;overflow:auto;margin-bottom:16px;box-shadow:0 2px 4px #132d4204}.grid article{margin:0}strong{display:block;font-size:26px;letter-spacing:-1px;margin-top:9px}table{border-collapse:collapse;text-align:left;width:100%;white-space:nowrap;font-size:13px}td,th{padding:13px 10px;border-bottom:1px solid #edf0f2}th{color:#657781;font-size:12px;background:#f6f8fa}span.tag{border-radius:20px;color:#14634c;background:#e2f6ee;padding:4px 10px;font-size:12px;font-weight:650}.bad{color:#c3361e}input,select,textarea{display:block;width:100%;margin:5px 0 12px}textarea{min-height:110px}header select{width:auto;margin:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 ui-monospace,monospace;background:#f2f6f8;border-radius:10px;padding:16px}#notice{color:#be341e;white-space:pre-wrap}#login{max-width:440px;margin:12vh auto}#login b{padding-left:0}meter{width:100%;height:18px;accent-color:#ff583e}a{color:#bb3421}.bar{height:8px;background:#eaf0f2;border-radius:5px;margin:8px 0 18px}.bar div{height:100%;background:#f35a42;border-radius:5px}
+@media(max-width:800px){aside{position:static;width:auto;padding:14px}aside small{display:none}nav{display:flex;overflow:auto}nav button{white-space:nowrap}main{margin:auto;padding:18px}b.logo{padding-bottom:8px}#login{margin:8vh 15px}}
+</style>
+<article id="login"><b class="logo"><i></i>Tomato AI</b><h2>Platform console</h2><p>Sign in to manage routing, evaluate prompts and inspect live requests.</p><form id="signin"><label>Console password<input type="password" id="password" required autocomplete="current-password"></label><button class="primary">Open console →</button></form><p id="error"></p><a href="/docs">Explore API documentation</a></article>
+<div id="shell" hidden><aside><b class="logo"><i></i>Tomato AI</b><small>Workspace</small><nav id="nav"></nav></aside>
+<main><header><b>Platform &nbsp; / &nbsp; Operations</b><div class="row"><select id="team" aria-label="Current team"></select><button onclick="refresh()">Refresh</button><button onclick="location.reload()">Sign out</button></div></header><p id="notice"></p><div id="view"></div><div id="result" aria-live="polite"></div></main></div>
+<script>
+const $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+let S,token='',page=0,selected=''
+const pages=['Overview','Playground','Traces','Teams & keys','Prompt studio','Refund agent']
+const price=n=>'₹'+Number(n||0).toFixed(5)
+const table=(heads,rows)=>'<table><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table>'
+async function api(path,data){
+ const r=await fetch('/console/'+path,{method:data?'POST':'GET',headers:{'Content-Type':'application/json','X-Admin':token},body:JSON.stringify(data)})
+ const j=await r.json()
+ if(!r.ok)throw Error(typeof j.detail=='string'?j.detail:JSON.stringify(j.detail))
+ return j
+}
+$('signin').onsubmit=async e=>{e.preventDefault();token=$('password').value;try{await refresh();$('login').hidden=true;$('shell').hidden=false;$('password').value=''}catch(e){$('error').textContent=e.message}}
+$('team').onchange=e=>{selected=e.target.value;go(page)}
+async function refresh(){
+ S=await api('state')
+ if(!S.teams.some(t=>t.id===selected))selected=S.teams[0]?.id||''
+ $('team').innerHTML=S.teams.map(t=>'<option value="'+t.id+'">'+esc(t.name||t.id)+'</option>').join('')
+ $('team').value=selected
+ go(page)
+}
+function traces(rows){
+ return '<article><h2>Request timeline</h2>'+(rows.length?table(['Time','Team','Route','Provider','Status','Tokens','Estimated','Latency','Events'],rows.map(t=>[new Date(t.stamp*1000).toLocaleTimeString(),esc(S.teams.find(a=>a.id===t.team)?.name||t.team),esc(t.route),esc(t.provider),t.status,t.tokens,price(t.cost),t.ms+' ms','<details><summary>'+[t.hit?'Cache hit':'',t.redacted?'Redacted':'',t.fallback?'Fallback':'',t.repair?'Repaired':''].filter(Boolean).join(' · ').concat(' Details')+'</summary><pre>'+esc(JSON.stringify(t,null,2))+'</pre></details>'])):'Send a playground request to see its trace.')+'</article>'
+}
+function go(i){
+ page=i;$('result').innerHTML='';$('notice').textContent=''
+ $('nav').innerHTML=pages.map((p,j)=>'<button class="'+(j===i?'active':'')+'" onclick="go('+j+')">'+p+'</button>').join('')
+ let h='<h1>'+pages[i]+'</h1>',t=S.teams.find(t=>t.id===selected)||{},r=S.traces
+ if(i===0){
+ const sorted=r.map(x=>x.ms).sort((a,b)=>a-b),q=p=>(sorted[Math.ceil(p*r.length)-1]??'—')+' ms',pct=f=>(100*r.filter(f).length/(r.length||1)).toFixed(1)+'%'
+ h+='<p>Across all teams · latest '+r.length+' requests · '+S.dropped+' dropped traces</p><div class="grid">'+[['Requests',r.length],['P50 latency',q(.5)],['P95 latency',q(.95)],['Error rate',pct(x=>x.status>=400)],['Cache hits',pct(x=>x.hit)],['Estimated spend',price(S.teams.reduce((s,t)=>s+(t.spent||0),0))]].map(([k,v])=>'<article><small>'+k+'</small><strong>'+v+'</strong></article>').join('')+'</div>'
+ h+='<div class="grid"><article><h2>Team budgets</h2>'+(S.teams.length?S.teams.map(t=>'<div class="row">'+esc(t.name||t.id)+'<b>'+price(t.spent)+' / ₹'+t.budget_inr+'</b></div><div class="bar"><div style="width:'+Math.min(100,100*(t.spent||0)/(t.budget_inr||1))+'%"></div></div>').join(''):'<button onclick="go(3)">Create first team →</button>')+'</article><article><h2>Provider routing</h2>'+S.providers.map(n=>'<div class="row"><b>'+esc(n)+'</b><span class="tag">'+(S.health[n]?.failures||0)+' consecutive failures</span></div><p>₹'+S.rates[n]+' / million tokens · configured estimate</p>').join('')+'</article></div>'+traces(r.slice(0,8))
+ }
+ if(i===1)h+='<p>Test live inference and simulate an outage. Use synthetic data only.</p><article><label>Message<textarea id="message">What is a typical food delivery refund policy?</textarea></label><label>Simulate failure<select id="fail"><option value="">None</option>'+S.providers.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select></label><div class="row"><button class="primary" onclick="send(false)">Send request →</button><button onclick="send(true)">Use promoted prompt</button></div></article>'
+ if(i===2)h+='<p>Selected team · expand events to inspect provider attempts</p>'+traces(r.filter(x=>x.team===selected))
+ if(i===3){
+ h+='<p>Create a team with a new key or edit the selected team. Keys appear only once.</p><article><div class="grid">'+Object.entries({name:['Team name',t.name||'Support'],rpm:['Requests / minute',t.rpm??30],budget_inr:['Budget ₹',t.budget_inr??10],token_budget:['Token cap',t.token_budget??100000],threshold:['Cache similarity',t.threshold??.96],ttl:['Cache TTL seconds',t.ttl??300],blocked_topics:['Blocked topics, comma separated',(t.blocked_topics||[]).join(', ')]}).map(([k,[l,v]])=>'<label>'+l+'<input id="'+k+'" value="'+esc(v)+'"></label>').join('')+'<label>Routing<select id="route">'+['cheapest','fastest','quality'].map(n=>'<option '+(n===t.route?'selected':'')+'>'+n+'</option>').join('')+'</select></label></div><div class="row"><button class="primary" onclick="save(false)">Create team + key</button>'+(selected?'<button onclick="save(true)">Update selected team</button>':'')+'</div></article>'
+ }
+ if(i===4){
+ h+='<p>Save two templates with {message}, then compare the latest pair on both models.</p><article><textarea id="template">'+esc(S.prompts[0]?.template||S.template)+'</textarea><button onclick="run(\'prompt\',{template:$(\'template\').value})">Save version</button>'+S.prompts.map(p=>'<p>'+p.id.slice(0,6)+' · '+esc(p.template)+' <button onclick="promote(\''+p.id+'\')">'+(S.active[0]?.version===p.id?'Live':'Promote')+'</button></p>').join('')+'</article><article><h2>Evaluation dataset</h2><textarea id="cases">'+esc(JSON.stringify(S.runs[0]?.cases||S.dataset,null,2))+'</textarea><button class="primary" onclick="evaluateCases()">Run comparison</button></article>'
+ for(let job of S.runs.slice(0,3)){
+ let groups={}
+ for(let x of job.results)(groups[x.version+' / '+x.provider]??=[]).push(x)
+ h+='<article><h2>'+job.status+' · '+job.results.length+' results</h2>'+table(['Version / model','Accuracy','Mean latency','Estimate'],Object.entries(groups).map(([k,v])=>[esc(k),Math.round(100*v.filter(x=>x.correct).length/v.length)+'%',Math.round(v.reduce((s,x)=>s+x.ms,0)/v.length)+' ms',price(v.reduce((s,x)=>s+x.cost,0))]))+'<details><summary>Case details</summary><pre>'+esc(JSON.stringify(job.results,null,2))+'</pre></details></article>'
+ }}
+ if(i===5)h+='<p>Missing-item resolution · simulated orders and refunds</p><article><label>Customer claim<select id="order">'+Object.entries(S.orders).map(([k,v])=>'<option value="'+k+'">'+k+' · Missing '+esc(v.item)+' · ₹'+v.amount+'</option>').join('')+'</select></label><button class="primary" onclick="refund(false)">Verify order with agent →</button></article>'
+ $('view').innerHTML=h
+}
+function send(active){run('chat',{message:$('message').value,fail:$('fail').value,active})}
+function save(edit){let data={};for(let k of ['name','rpm','budget_inr','token_budget','threshold','ttl','route'])data[k]=$(k).value;data.blocked_topics=$('blocked_topics').value.split(',').map(x=>x.trim()).filter(Boolean);run('team'+(edit?'?team_id='+selected:''),data)}
+function promote(id){run('promote',{id})}
+function evaluateCases(){try{run('eval',{cases:JSON.parse($('cases').value)})}catch{$('notice').textContent='Check dataset JSON.'}}
+function refund(confirm,order=$('order').value){run('refund',{confirm,order})}
+async function run(path,data){
+ $('result').innerHTML='<article>Working…</article>'
+ try{
+ let res=await api(path,{team:selected,...data})
+ await refresh()
+ let out=res.api_key||res.choices?.[0]?.message?.content||JSON.stringify(res,null,2)
+ $('result').innerHTML='<article><h2>'+(res.api_key?'Copy this key now':'Result')+'</h2><pre>'+esc(out)+'</pre>'+(res.status==='Eligible'?'<button class="primary" onclick="refund(true,\''+res.order+'\')">Confirm ₹'+res.amount+' mock refund</button>':'')+'</article>'
+ if(path==='chat'||path==='refund')$('result').innerHTML+=traces(S.traces.filter(x=>x.team===selected).slice(0,2))
+ if(path==='eval')$('notice').textContent='Evaluation queued. Refresh to inspect results.'
+ }catch(e){$('result').textContent=e.message}
+}
+</script></html>
