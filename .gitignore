@@ -13,3 +13,4 @@ node_modules/
 .next/
 *.log
 tomato-release.zip
+tomato-public.zip
